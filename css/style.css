@@ -137,9 +137,6 @@ img {
     animation: hero-zoom 6s ease-out forwards;
 }
 
-.hero-image.hero-next {
-    opacity: 0.4;
-}
 
 @keyframes hero-zoom {
     from {
