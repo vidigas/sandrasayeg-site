@@ -307,7 +307,7 @@
 
         // Create next image element
         const heroImageNext = document.createElement('div');
-        heroImageNext.className = 'hero-image';
+        heroImageNext.className = 'hero-image hero-next';
         slider.appendChild(heroImageNext);
 
         // Helper to get image path
