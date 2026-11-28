@@ -114,6 +114,16 @@
         updateDisplay();
     }
 
+    // Preload an image and return promise
+    function preloadLightboxImage(src) {
+        return new Promise((resolve) => {
+            const img = new Image();
+            img.onload = () => resolve(src);
+            img.onerror = () => resolve(src);
+            img.src = src;
+        });
+    }
+
     // Update the displayed images
     function updateDisplay() {
         if (!lightboxImage) return;
@@ -122,14 +132,23 @@
         lightboxImage.src = currentImages[currentIndex];
         lightboxImage.alt = `${getProjectName(currentProject)} - Imagem ${currentIndex + 1}`;
 
-        // Set preview image (next image)
+        // Set preview image (next image) - set immediately, preload for cache
         const nextIndex = (currentIndex + 1) % currentImages.length;
+        const nextNextIndex = (currentIndex + 2) % currentImages.length;
 
         if (lightboxNextImage && lightboxPreview) {
             if (currentImages.length > 1) {
+                // Set preview src immediately so it starts loading
                 lightboxNextImage.src = currentImages[nextIndex];
                 lightboxNextImage.alt = `${getProjectName(currentProject)} - Imagem ${nextIndex + 1}`;
                 lightboxPreview.classList.remove('hidden');
+
+                // Preload the next two images for smooth transitions
+                preloadLightboxImage(currentImages[nextNextIndex]);
+                if (currentImages.length > 2) {
+                    const nextNextNextIndex = (currentIndex + 3) % currentImages.length;
+                    preloadLightboxImage(currentImages[nextNextNextIndex]);
+                }
             } else {
                 lightboxPreview.classList.add('hidden');
             }
@@ -160,10 +179,11 @@
         // Calculate next indices
         const nextIndex = (currentIndex + 1) % currentImages.length;
         const nextNextIndex = (currentIndex + 2) % currentImages.length;
+        const nextNextNextIndex = (currentIndex + 3) % currentImages.length;
 
-        // Preload the next-next image during animation
-        const preloadImg = new Image();
-        preloadImg.src = currentImages[nextNextIndex];
+        // Preload images ahead for smooth transitions
+        const preloadPromise = preloadLightboxImage(currentImages[nextNextIndex]);
+        preloadLightboxImage(currentImages[nextNextNextIndex]);
 
         // Apply dynamic slide transforms
         if (mainDiv) {
@@ -175,8 +195,10 @@
             previewDiv.style.opacity = '1';
         }
 
-        // After slide completes
-        setTimeout(() => {
+        // Wait for both animation AND preload to complete
+        const animationDelay = new Promise(resolve => setTimeout(resolve, 500));
+
+        Promise.all([animationDelay, preloadPromise]).then(() => {
             // Update index
             currentIndex = nextIndex;
 
@@ -192,11 +214,11 @@
                 previewDiv.style.opacity = '';
             }
 
-            // Set main image to what preview was showing (already loaded)
+            // Set main image to what preview was showing (from cache)
             if (lightboxImage && lightboxNextImage) {
                 lightboxImage.src = currentImages[currentIndex];
                 lightboxImage.alt = `${getProjectName(currentProject)} - Imagem ${currentIndex + 1}`;
-                // Set preview to preloaded next-next image
+                // Set preview to preloaded next-next image (should be instant from cache)
                 lightboxNextImage.src = currentImages[nextNextIndex];
                 lightboxNextImage.alt = `${getProjectName(currentProject)} - Imagem ${nextNextIndex + 1}`;
             }
@@ -209,7 +231,7 @@
                     isAnimating = false;
                 });
             });
-        }, 500);
+        });
     }
 
     // Go to previous image with fade animation
