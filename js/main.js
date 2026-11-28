@@ -295,81 +295,45 @@
         const heroImage = document.querySelector('.hero-image');
         if (!heroImage) return;
 
+        // Create second layer for crossfade
         const heroContainer = heroImage.parentElement;
-
-        // Create slider wrapper
-        const slider = document.createElement('div');
-        slider.className = 'hero-slider';
-
-        // Move current image into slider
-        heroContainer.appendChild(slider);
-        slider.appendChild(heroImage);
-
-        // Create next image element
         const heroImageNext = document.createElement('div');
-        heroImageNext.className = 'hero-image';
-        slider.appendChild(heroImageNext);
+        heroImageNext.className = 'hero-image hero-image-next';
+        heroContainer.appendChild(heroImageNext);
 
         // Helper to get image path
         const getHeroPath = (index) => `images/hero/${(index + 1).toString().padStart(2, '0')}.jpg`;
 
-        // Preload image and return promise
-        const preloadImage = (src) => {
-            return new Promise((resolve) => {
-                const img = new Image();
-                img.onload = () => resolve(src);
-                img.onerror = () => resolve(src);
-                img.src = src;
-            });
+        // Preload image
+        const preloadImage = (index) => {
+            const img = new Image();
+            img.src = getHeroPath(index);
         };
 
-        // Track preloaded images
-        const preloaded = new Set();
-        let nextNextSrc = null;
-
-        // Preload and set next image immediately
-        const nextSrc = getHeroPath(1);
-        preloadImage(nextSrc).then(() => {
-            heroImageNext.style.backgroundImage = `url('${nextSrc}')`;
-            preloaded.add(nextSrc);
-        });
-
-        // Preload next-next image immediately too
-        nextNextSrc = getHeroPath(2);
-        preloadImage(nextNextSrc).then(() => {
-            preloaded.add(nextNextSrc);
-        });
+        // Preload next two images
+        preloadImage(1);
+        preloadImage(2);
 
         // Start slideshow
         heroInterval = setInterval(() => {
             heroIndex = (heroIndex + 1) % HERO_IMAGE_COUNT;
-            const upcomingIndex = (heroIndex + 1) % HERO_IMAGE_COUNT;
-            const futureIndex = (heroIndex + 2) % HERO_IMAGE_COUNT;
-            const upcomingSrc = getHeroPath(upcomingIndex);
-            const futureSrc = getHeroPath(futureIndex);
+            const nextSrc = getHeroPath(heroIndex);
 
-            // Start preloading future image now (2 slides ahead)
-            if (!preloaded.has(futureSrc)) {
-                preloadImage(futureSrc).then(() => {
-                    preloaded.add(futureSrc);
-                });
-            }
+            // Set next image on the back layer
+            heroImageNext.style.backgroundImage = `url('${nextSrc}')`;
 
-            // Slide left
-            slider.classList.add('sliding');
+            // Fade out current image to reveal next
+            heroImage.classList.add('fading');
 
-            // After slide transition
+            // Preload upcoming image
+            const preloadIndex = (heroIndex + 1) % HERO_IMAGE_COUNT;
+            preloadImage(preloadIndex);
+
+            // After transition, swap images and restart zoom
             setTimeout(() => {
-                // Update current image to what was next
-                heroImage.style.backgroundImage = heroImageNext.style.backgroundImage;
-
-                // Reset slider position instantly
-                slider.classList.remove('sliding');
-
-                // Set new next image (should be preloaded already)
-                heroImageNext.style.backgroundImage = `url('${upcomingSrc}')`;
-
-                // Restart zoom animation on current
+                heroImage.style.backgroundImage = `url('${nextSrc}')`;
+                heroImage.classList.remove('fading');
+                // Restart zoom animation
                 heroImage.style.animation = 'none';
                 heroImage.offsetHeight;
                 heroImage.style.animation = '';
