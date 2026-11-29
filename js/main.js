@@ -326,63 +326,57 @@
     }
 
     // Hero Slideshow
-    const HERO_IMAGE_COUNT = 5;
-    const HERO_INTERVAL = 5000; // 5 seconds between slides
+    const HERO_IMAGE_COUNT = 18;
+    const HERO_INTERVAL = 5000;
     let heroIndex = 0;
-    let heroInterval = null;
 
     function initHeroSlideshow() {
         const heroImage = document.querySelector('.hero-image');
         if (!heroImage) return;
 
-        // Create second layer for crossfade
         const heroContainer = heroImage.parentElement;
-        const heroImageNext = document.createElement('div');
-        heroImageNext.className = 'hero-image hero-image-next';
-        heroContainer.appendChild(heroImageNext);
 
-        // Helper to get image path
+        // Create second layer
+        const heroImage2 = document.createElement('div');
+        heroImage2.className = 'hero-image hero-image-back';
+        heroContainer.insertBefore(heroImage2, heroImage);
+
+        // Track which layer is front
+        let frontLayer = heroImage;
+        let backLayer = heroImage2;
+
         const getHeroPath = (index) => `images/hero/${(index + 1).toString().padStart(2, '0')}.jpg`;
 
-        // Preload image
         const preloadImage = (index) => {
             const img = new Image();
-            img.src = getHeroPath(index);
+            img.src = getHeroPath(index % HERO_IMAGE_COUNT);
         };
 
-        // Preload next two images
+        // Preload next images
         preloadImage(1);
         preloadImage(2);
 
-        // Start slideshow
-        heroInterval = setInterval(() => {
+        setInterval(() => {
             heroIndex = (heroIndex + 1) % HERO_IMAGE_COUNT;
             const nextSrc = getHeroPath(heroIndex);
 
-            // Preload upcoming image
-            const preloadIndex = (heroIndex + 1) % HERO_IMAGE_COUNT;
-            preloadImage(preloadIndex);
+            // Preload ahead
+            preloadImage(heroIndex + 1);
 
-            // Set next image on back layer and start its zoom NOW
-            heroImageNext.style.backgroundImage = `url('${nextSrc}')`;
-            heroImageNext.style.animation = 'none';
-            void heroImageNext.offsetHeight;
-            heroImageNext.style.animation = 'hero-zoom 8s ease-out forwards';
+            // Set up back layer with new image and fresh zoom
+            backLayer.style.backgroundImage = `url('${nextSrc}')`;
+            backLayer.style.animation = 'none';
+            backLayer.offsetHeight;
+            backLayer.style.animation = 'hero-zoom 8s ease-out forwards';
+            backLayer.style.opacity = '1';
 
-            // Fade out front to reveal zooming back layer
-            heroImage.classList.add('fading');
+            // Fade out front layer to reveal back
+            frontLayer.style.opacity = '0';
 
-            // After fade completes (1s), back layer is 1s into zoom
-            setTimeout(() => {
-                heroImage.style.backgroundImage = `url('${nextSrc}')`;
-                // Start front animation 1s in to match back layer
-                heroImage.style.animation = 'none';
-                void heroImage.offsetHeight;
-                heroImage.style.animation = 'hero-zoom 8s ease-out forwards';
-                heroImage.style.animationDelay = '-1s';
-                heroImage.classList.remove('fading');
-                heroImageNext.style.animation = 'none';
-            }, 1000);
+            // Swap layers for next iteration
+            const temp = frontLayer;
+            frontLayer = backLayer;
+            backLayer = temp;
         }, HERO_INTERVAL);
     }
 

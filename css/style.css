@@ -114,9 +114,13 @@ img {
     cursor: pointer;
     position: relative;
     overflow: hidden;
+    height: calc(100vh - 160px);
 }
 
 .hero-image {
+    position: absolute;
+    top: 0;
+    left: 0;
     width: 100%;
     height: calc(100vh - 160px);
     background-size: cover;
@@ -126,19 +130,12 @@ img {
     animation: hero-zoom 8s ease-out forwards;
 }
 
-.hero-image.fading {
-    opacity: 0;
+.hero-image-back {
+    z-index: 1;
 }
 
-.hero-image-next {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    z-index: -1;
-    background-size: cover;
-    background-position: center;
+.hero-link .hero-image:last-child {
+    z-index: 2;
 }
 
 @keyframes hero-zoom {
