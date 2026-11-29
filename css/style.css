@@ -123,7 +123,7 @@ img {
     background-position: center;
     background-repeat: no-repeat;
     transition: opacity 1s ease;
-    animation: hero-zoom 6s ease-out forwards;
+    transform: scale(1.02);
 }
 
 .hero-image.fading {
@@ -139,16 +139,7 @@ img {
     z-index: -1;
     background-size: cover;
     background-position: center;
-}
-
-
-@keyframes hero-zoom {
-    from {
-        transform: scale(1);
-    }
-    to {
-        transform: scale(1.05);
-    }
+    transform: scale(1.02);
 }
 
 /* Projects Grid */
@@ -416,6 +407,23 @@ img {
 
 .lightbox-preview.hidden {
     display: none;
+}
+
+/* Pre-rendered next-next image (hidden but loaded) */
+.lightbox-preload {
+    flex-shrink: 0;
+    opacity: 0.2;
+}
+
+.lightbox-preload img {
+    max-height: calc(100vh - 180px);
+    width: auto;
+    display: block;
+    object-fit: contain;
+}
+
+.lightbox-preload {
+    transition: transform 0.5s ease-out, opacity 0.5s ease-out;
 }
 
 /* Slide animation */
