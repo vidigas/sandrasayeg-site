@@ -363,16 +363,25 @@
             const preloadIndex = (heroIndex + 1) % HERO_IMAGE_COUNT;
             preloadImage(preloadIndex);
 
-            // Set next image on the back layer
+            // Set next image on back layer and start its zoom NOW
             heroImageNext.style.backgroundImage = `url('${nextSrc}')`;
+            heroImageNext.style.animation = 'none';
+            void heroImageNext.offsetHeight;
+            heroImageNext.style.animation = 'hero-zoom 8s ease-out forwards';
 
-            // Simply crossfade - no zoom reset needed
+            // Fade out front to reveal zooming back layer
             heroImage.classList.add('fading');
 
-            // After fade, swap the background
+            // After fade completes (1s), back layer is 1s into zoom
             setTimeout(() => {
                 heroImage.style.backgroundImage = `url('${nextSrc}')`;
+                // Start front animation 1s in to match back layer
+                heroImage.style.animation = 'none';
+                void heroImage.offsetHeight;
+                heroImage.style.animation = 'hero-zoom 8s ease-out forwards';
+                heroImage.style.animationDelay = '-1s';
                 heroImage.classList.remove('fading');
+                heroImageNext.style.animation = 'none';
             }, 1000);
         }, HERO_INTERVAL);
     }
